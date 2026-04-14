@@ -1,0 +1,399 @@
+# pyproject.toml - Configuración avanzada para proyectos complejos
+# Incluye múltiples herramientas, configuraciones avanzadas y mejores prácticas
+
+[build-system]
+# Build system con configuración avanzada
+requires = ["setuptools>=65", "wheel", "setuptools_scm[toml]>=7.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+# Metadatos del proyecto con versioning dinámico
+name = "proyecto-avanzado"
+dynamic = ["version"]  # Versión dinámica desde Git tags
+description = "Proyecto Python avanzado con todas las herramientas modernas"
+readme = {file = "README.md", content-type = "text/markdown"}
+license = {file = "LICENSE"}
+
+authors = [
+    {name = "Equipo de Desarrollo", email = "dev@company.com"},
+]
+
+keywords = [
+    "python", "cli", "api", "microservice", 
+    "async", "typing", "modern"
+]
+
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Environment :: Web Environment",
+    "Framework :: AsyncIO",
+    "Framework :: FastAPI",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Software Development :: Libraries :: Application Frameworks",
+    "Topic :: System :: Systems Administration",
+    "Typing :: Typed",
+]
+
+requires-python = ">=3.9"
+
+# Dependencias core con versiones específicas
+dependencies = [
+    "typer[all]>=0.9.0,<0.10.0",
+    "pydantic[email]>=2.4.0,<3.0.0",
+    "pydantic-settings>=2.0.3,<3.0.0",
+    "fastapi>=0.104.0,<0.105.0",
+    "uvicorn[standard]>=0.24.0,<0.25.0",
+    "httpx>=0.25.0,<0.26.0",
+    "sqlalchemy>=2.0.0,<3.0.0",
+    "alembic>=1.12.0,<2.0.0",
+    "redis>=5.0.0,<6.0.0",
+    "celery[redis]>=5.3.0,<6.0.0",
+    "structlog>=23.1.0,<24.0.0",
+    "rich>=13.6.0,<14.0.0",
+    "click>=8.1.0,<9.0.0",
+]
+
+# Extras organizados por funcionalidad
+[project.optional-dependencies]
+# Desarrollo completo
+dev = [
+    "proyecto-avanzado[test,lint,docs,debug]",
+    "pre-commit>=3.4.0",
+    "tox>=4.11.0",
+    "nox>=2023.4.22",
+]
+
+# Testing exhaustivo
+test = [
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
+    "pytest-mock>=3.11.0",
+    "pytest-asyncio>=0.21.0",
+    "pytest-xdist>=3.3.0",
+    "pytest-benchmark>=4.0.0",
+    "factory-boy>=3.3.0",
+    "faker>=19.6.0",
+    "httpx>=0.25.0",
+    "testcontainers>=3.7.0",
+]
+
+# Linting y formateo
+lint = [
+    "black>=23.9.0",
+    "isort>=5.12.0",
+    "flake8>=6.1.0",
+    "flake8-docstrings>=1.7.0",
+    "flake8-type-checking>=2.4.1",
+    "mypy>=1.6.0",
+    "pylint>=3.0.0",
+    "bandit>=1.7.5",
+    "safety>=2.3.0",
+    "ruff>=0.0.292",
+]
+
+# Documentación
+docs = [
+    "sphinx>=7.2.0",
+    "sphinx-rtd-theme>=1.3.0",
+    "sphinx-autodoc-typehints>=1.24.0",
+    "myst-parser>=2.0.0",
+    "sphinx-click>=5.0.0",
+    "sphinxcontrib-mermaid>=0.9.2",
+]
+
+# Debug y profiling
+debug = [
+    "ipython>=8.16.0",
+    "ipdb>=0.13.13",
+    "memory-profiler>=0.61.0",
+    "line-profiler>=4.1.0",
+    "py-spy>=0.3.14",
+]
+
+# Producción
+prod = [
+    "gunicorn>=21.2.0",
+    "prometheus-client>=0.17.0",
+    "sentry-sdk[fastapi]>=1.32.0",
+    "elastic-apm>=6.18.0",
+]
+
+# URLs del proyecto
+[project.urls]
+homepage = "https://mi-empresa.com/proyecto-avanzado"
+documentation = "https://proyecto-avanzado.readthedocs.io"
+repository = "https://github.com/mi-empresa/proyecto-avanzado"
+changelog = "https://github.com/mi-empresa/proyecto-avanzado/blob/main/CHANGELOG.md"
+"Bug Reports" = "https://github.com/mi-empresa/proyecto-avanzado/issues"
+"Source Code" = "https://github.com/mi-empresa/proyecto-avanzado"
+"CI/CD" = "https://github.com/mi-empresa/proyecto-avanzado/actions"
+
+# Scripts y entry points
+[project.scripts]
+proyecto-cli = "proyecto_avanzado.cli:app"
+proyecto-server = "proyecto_avanzado.server:main"
+proyecto-worker = "proyecto_avanzado.worker:main"
+proyecto-admin = "proyecto_avanzado.admin:app"
+
+[project.entry-points."console_scripts"]
+pa = "proyecto_avanzado.cli:app"
+
+[project.entry-points."proyecto_avanzado.plugins"]
+auth = "proyecto_avanzado.plugins.auth:AuthPlugin"
+monitoring = "proyecto_avanzado.plugins.monitoring:MonitoringPlugin"
+
+# Configuración de setuptools con versioning
+[tool.setuptools]
+include-package-data = true
+zip-safe = false
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["proyecto_avanzado*"]
+exclude = ["tests*"]
+
+[tool.setuptools.package-data]
+"*" = ["py.typed"]
+"proyecto_avanzado" = [
+    "templates/*.html",
+    "static/**/*",
+    "config/*.yaml",
+    "migrations/*.sql",
+    "schemas/*.json",
+]
+
+# Versioning automático desde Git
+[tool.setuptools_scm]
+write_to = "src/proyecto_avanzado/_version.py"
+fallback_version = "0.0.0"
+
+# Configuración de Black (formateador)
+[tool.black]
+line-length = 100
+target-version = ['py39', 'py310', 'py311', 'py312']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+    \.git
+    | \.mypy_cache
+    | \.pytest_cache
+    | \.tox
+    | \.venv
+    | _build
+    | buck-out
+    | build
+    | dist
+    | migrations
+)/
+'''
+
+# Configuración de isort
+[tool.isort]
+profile = "black"
+line_length = 100
+multi_line_output = 3
+include_trailing_comma = true
+force_grid_wrap = 0
+use_parentheses = true
+ensure_newline_before_comments = true
+src_paths = ["src", "tests"]
+known_first_party = ["proyecto_avanzado"]
+sections = ["FUTURE", "STDLIB", "THIRDPARTY", "FIRSTPARTY", "LOCALFOLDER"]
+
+# Configuración de Ruff (linter rápido)
+[tool.ruff]
+target-version = "py39"
+line-length = 100
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "C",    # flake8-comprehensions
+    "B",    # flake8-bugbear
+    "UP",   # pyupgrade
+    "N",    # pep8-naming
+    "D",    # pydocstyle
+    "S",    # bandit
+    "T20",  # flake8-print
+    "PT",   # flake8-pytest-style
+    "Q",    # flake8-quotes
+]
+ignore = [
+    "D100",  # Missing docstring in public module
+    "D104",  # Missing docstring in public package
+    "D203",  # 1 blank line required before class docstring
+    "D213",  # Multi-line docstring summary should start at the second line
+]
+
+[tool.ruff.per-file-ignores]
+"tests/**/*" = ["S101", "D", "T20"]  # Allow assert, no docstrings, prints in tests
+"migrations/**/*" = ["D", "E501"]   # No docstrings, long lines OK in migrations
+
+[tool.ruff.pydocstyle]
+convention = "google"
+
+# Configuración de pytest
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = [
+    "-ra",
+    "-q",
+    "--strict-markers",
+    "--strict-config",
+    "--cov=proyecto_avanzado",
+    "--cov-report=term-missing",
+    "--cov-report=html",
+    "--cov-report=xml",
+    "--cov-fail-under=85",
+]
+testpaths = ["tests"]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests as integration tests",
+    "unit: marks tests as unit tests",
+    "e2e: marks tests as end-to-end tests",
+    "smoke: marks tests as smoke tests",
+    "security: marks tests as security tests",
+    "performance: marks tests as performance tests",
+]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*", "*Test", "*Tests"]
+python_functions = ["test_*"]
+asyncio_mode = "auto"
+filterwarnings = [
+    "error",
+    "ignore::UserWarning",
+    "ignore::DeprecationWarning",
+]
+
+# Configuración de coverage
+[tool.coverage.run]
+source = ["src/proyecto_avanzado"]
+omit = [
+    "*/tests/*",
+    "*/test_*",
+    "*/migrations/*",
+    "*/_version.py",
+    "*/conftest.py",
+]
+branch = true
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "def __str__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+    "@abstract",
+]
+show_missing = true
+precision = 2
+skip_covered = false
+skip_empty = false
+
+[tool.coverage.html]
+directory = "htmlcov"
+
+# Configuración de MyPy
+[tool.mypy]
+python_version = "3.9"
+check_untyped_defs = true
+disallow_any_generics = true
+disallow_incomplete_defs = true
+disallow_untyped_decorators = true
+disallow_untyped_defs = true
+ignore_missing_imports = false
+no_implicit_optional = true
+show_error_codes = true
+strict_equality = true
+strict_optional = true
+warn_redundant_casts = true
+warn_return_any = true
+warn_unreachable = true
+warn_unused_configs = true
+warn_unused_ignores = true
+plugins = ["pydantic.mypy", "sqlalchemy.ext.mypy.plugin"]
+
+# Configuraciones por módulo
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+disable_error_code = ["attr-defined", "arg-type"]
+
+[[tool.mypy.overrides]]
+module = ["celery.*", "redis.*", "alembic.*"]
+ignore_missing_imports = true
+
+# Configuración de Bandit (seguridad)
+[tool.bandit]
+exclude_dirs = ["tests", "migrations"]
+skips = ["B101", "B601"]  # Skip assert_used y shell usage en casos específicos
+
+[tool.bandit.assert_used]
+skips = ["*/test_*.py", "*/tests.py"]
+
+# Configuración de Pylint
+[tool.pylint.master]
+extension-pkg-whitelist = "pydantic"
+ignore = ["migrations", "_version.py"]
+jobs = 0  # Auto-detect CPU cores
+
+[tool.pylint.messages_control]
+disable = [
+    "missing-docstring",
+    "too-few-public-methods",
+    "too-many-arguments",
+    "too-many-instance-attributes",
+    "duplicate-code",
+]
+
+[tool.pylint.format]
+max-line-length = 100
+
+# Configuración de pre-commit hooks
+[tool.pre-commit]
+repos = [
+    {
+        repo = "https://github.com/pre-commit/pre-commit-hooks",
+        rev = "v4.4.0",
+        hooks = [
+            {id = "trailing-whitespace"},
+            {id = "end-of-file-fixer"},
+            {id = "check-yaml"},
+            {id = "check-toml"},
+            {id = "check-json"},
+            {id = "check-merge-conflict"},
+            {id = "check-added-large-files"},
+        ]
+    },
+    {
+        repo = "https://github.com/psf/black",
+        rev = "23.9.1",
+        hooks = [{id = "black"}]
+    },
+    {
+        repo = "https://github.com/pycqa/isort",
+        rev = "5.12.0",
+        hooks = [{id = "isort"}]
+    },
+    {
+        repo = "https://github.com/charliermarsh/ruff-pre-commit",
+        rev = "v0.0.292",
+        hooks = [{id = "ruff"}]
+    }
+]
