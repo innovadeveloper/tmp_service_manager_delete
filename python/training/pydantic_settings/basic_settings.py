@@ -76,7 +76,7 @@ class AppSettings(BaseSettings):
 
     @field_validator('secret_key')
     @classmethod
-    def validate_secret_key(cls, v):
+    def validate_secret_key2ssss(cls, v):
         if 'password' in v.lower() or '123456' in v:
             raise ValueError('Secret key no puede contener palabras comunes o secuencias simples')
         return v
