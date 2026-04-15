@@ -4,7 +4,8 @@ Pydantic Settings - Configuración básica con validación
 """
 import os
 from typing import Optional, List
-from pydantic import BaseSettings, Field, validator
+from pydantic_settings import BaseSettings
+from pydantic import Field, field_validator, ConfigDict
 from enum import Enum
 
 class LogLevel(str, Enum):
@@ -15,90 +16,78 @@ class LogLevel(str, Enum):
 
 class DatabaseSettings(BaseSettings):
     """Configuración específica de base de datos"""
+    model_config = ConfigDict(env_prefix="DB_", env_file=".env", extra="ignore")
+
     host: str = Field(default="localhost", description="Host de la base de datos")
     port: int = Field(default=5432, ge=1, le=65535, description="Puerto de la base de datos")
     username: str = Field(..., description="Usuario de la base de datos")
     password: str = Field(..., description="Password de la base de datos")
-    database_name: str = Field(..., alias="db_name", description="Nombre de la base de datos")
+    name: str = Field(..., description="Nombre de la base de datos")
     ssl_mode: bool = Field(default=False, description="Activar SSL")
-    
+
     @property
     def connection_string(self) -> str:
         """Generar string de conexión"""
         ssl = "?sslmode=require" if self.ssl_mode else ""
-        return f"postgresql://{self.username}:{self.password}@{self.host}:{self.port}/{self.database_name}{ssl}"
-    
-    class Config:
-        env_prefix = "DB_"
-        env_file = ".env"
+        return f"postgresql://{self.username}:{self.password}@{self.host}:{self.port}/{self.name}{ssl}"
 
 class RedisSettings(BaseSettings):
     """Configuración de Redis"""
+    model_config = ConfigDict(env_prefix="REDIS_", env_file=".env", extra="ignore")
+
     host: str = "localhost"
     port: int = Field(default=6379, ge=1, le=65535)
     password: Optional[str] = None
     database: int = Field(default=0, ge=0, le=15)
     max_connections: int = Field(default=10, ge=1)
-    
-    @validator('host')
+
+    @field_validator('host')
+    @classmethod
     def validate_host(cls, v):
         if not v or len(v.strip()) == 0:
             raise ValueError('Host no puede estar vacío')
         return v.strip()
-    
-    class Config:
-        env_prefix = "REDIS_"
 
 class AppSettings(BaseSettings):
     """Configuración principal de la aplicación"""
+    model_config = ConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+        extra="ignore",  # ignora DB_*, REDIS_* que también están en .env
+    )
+
     app_name: str = Field(default="Mi Aplicación", description="Nombre de la aplicación")
     debug: bool = Field(default=False, description="Modo debug")
     log_level: LogLevel = Field(default=LogLevel.INFO, description="Nivel de logging")
     host: str = Field(default="0.0.0.0", description="Host del servidor")
     port: int = Field(default=8000, ge=1, le=65535, description="Puerto del servidor")
-    
+
     # URLs permitidas
     allowed_origins: List[str] = Field(default=["http://localhost:3000"], description="Orígenes CORS permitidos")
-    
-    # Configuraciones anidadas
-    database: DatabaseSettings
-    redis: RedisSettings
-    
+
+    # Configuraciones anidadas: cada una lee sus propias vars de entorno con su prefijo
+    database: DatabaseSettings = Field(default_factory=DatabaseSettings)
+    redis: RedisSettings = Field(default_factory=RedisSettings)
+
     # Variables de entorno con validación personalizada
     secret_key: str = Field(..., min_length=32, description="Clave secreta para JWT")
     token_expiry: int = Field(default=3600, ge=300, description="Tiempo de expiración del token en segundos")
-    
-    @validator('secret_key')
+
+    @field_validator('secret_key')
+    @classmethod
     def validate_secret_key(cls, v):
         if 'password' in v.lower() or '123456' in v:
             raise ValueError('Secret key no puede contener palabras comunes o secuencias simples')
         return v
-    
-    @validator('allowed_origins')
+
+    @field_validator('allowed_origins')
+    @classmethod
     def validate_origins(cls, v):
         for origin in v:
             if not origin.startswith(('http://', 'https://')):
                 raise ValueError(f'Origen {origin} debe empezar con http:// o https://')
         return v
-    
-    class Config:
-        env_file = ".env"
-        env_file_encoding = "utf-8"
-        case_sensitive = False
-        
-        @classmethod
-        def customise_sources(
-            cls,
-            init_settings,
-            env_settings,
-            file_secret_settings,
-        ):
-            # Prioridad: argumentos init > variables de entorno > archivo .env
-            return (
-                init_settings,
-                env_settings,
-                file_secret_settings,
-            )
 
 def load_settings() -> AppSettings:
     """Cargar configuración con manejo de errores"""
@@ -135,18 +124,18 @@ REDIS_DATABASE=0
 REDIS_MAX_CONNECTIONS=20
 
 # Seguridad
-SECRET_KEY=mi-super-clave-secreta-muy-larga-y-segura-123456789
+SECRET_KEY=clave-super-segura-para-jwt-tokens-produccion-xK9mP
 TOKEN_EXPIRY=7200
 
 # CORS
 ALLOWED_ORIGINS=["http://localhost:3000", "https://myapp.com"]
 """)
         print(f"Archivo {env_file} creado con configuración de ejemplo")
-    
+
     # Cargar y mostrar configuración
     try:
         settings = load_settings()
-        print("✅ Configuración cargada correctamente:")
+        print("Configuración cargada correctamente:")
         print(f"App: {settings.app_name}")
         print(f"Debug: {settings.debug}")
         print(f"Server: {settings.host}:{settings.port}")
@@ -154,4 +143,4 @@ ALLOWED_ORIGINS=["http://localhost:3000", "https://myapp.com"]
         print(f"Redis: {settings.redis.host}:{settings.redis.port}/{settings.redis.database}")
         print(f"Allowed Origins: {settings.allowed_origins}")
     except Exception as e:
-        print(f"❌ Error: {e}")
+        print(f"Error: {e}")
