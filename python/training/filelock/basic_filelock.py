@@ -23,10 +23,10 @@ def basic_file_lock_example():
         with lock.acquire(timeout=5):
             print("🔒 Lock adquirido")
             print("Ejecutando operación crítica...")
-            time.sleep(2)
-            print("✅ Operación completada")
+            time.sleep(4)
+            print("Operación completada")
     except Timeout:
-        print("❌ No se pudo adquirir el lock - otro proceso lo está usando")
+        print("No se pudo adquirir el lock - otro proceso lo está usando")
     
     print(f"🔓 Lock liberado")
 
@@ -310,21 +310,21 @@ def process_lock_example():
 
 if __name__ == "__main__":
     basic_file_lock_example()
-    shared_resource_example()
-    config_manager_example()
-    process_lock_example()
+    # shared_resource_example()
+    # config_manager_example()
+    # process_lock_example()
     
     # Limpiar archivos temporales
-    import glob
-    temp_files = glob.glob("/tmp/my_process.lock*") + \
-                 glob.glob("/tmp/shared_counter.*") + \
-                 glob.glob("/tmp/app_config.json*") + \
-                 glob.glob("/tmp/my_unique_service.*")
+    # import glob
+    # temp_files = glob.glob("/tmp/my_process.lock*") + \
+    #              glob.glob("/tmp/shared_counter.*") + \
+    #              glob.glob("/tmp/app_config.json*") + \
+    #              glob.glob("/tmp/my_unique_service.*")
     
-    for file in temp_files:
-        try:
-            os.unlink(file)
-        except FileNotFoundError:
-            pass
+    # for file in temp_files:
+    #     try:
+    #         os.unlink(file)
+    #     except FileNotFoundError:
+    #         pass
     
-    print(f"\n🧹 Archivos temporales limpiados")
+    # print(f"\n🧹 Archivos temporales limpiados")

@@ -5,8 +5,9 @@ Pydantic Settings - Configuración avanzada con múltiples fuentes
 import json
 from typing import Dict, Any, Optional, Union
 from pathlib import Path
-from pydantic import BaseSettings, Field, validator, root_validator
-from pydantic.env_settings import SettingsSourceCallable
+from pydantic_settings import BaseSettings
+from pydantic import Field, validator, root_validator, ConfigDict
+# from pydantic.env_settings import SettingsSourceCallable
 
 class CloudProviderSettings(BaseSettings):
     """Configuración específica del proveedor de nube"""
@@ -45,6 +46,7 @@ class MonitoringSettings(BaseSettings):
 class AdvancedAppSettings(BaseSettings):
     """Configuración avanzada con múltiples fuentes y validaciones"""
     
+    model_config = ConfigDict(env_prefix="APP_", env_file=".env", extra="ignore", env_nested_delimiter = "__", skip_on_failure=True)
     # Configuración básica
     service_name: str = Field(..., description="Nombre del servicio")
     version: str = Field(default="1.0.0", description="Versión del servicio")
@@ -87,25 +89,25 @@ class AdvancedAppSettings(BaseSettings):
             raise ValueError(f'Environment debe ser uno de: {allowed}')
         return v
     
-    class Config:
-        env_prefix = "APP_"
-        env_nested_delimiter = "__"
-        case_sensitive = False
+    # class Config:
+    #     env_prefix = "APP_"
+    #     env_nested_delimiter = "__"
+    #     case_sensitive = False
         
-        @classmethod
-        def customise_sources(
-            cls,
-            init_settings: SettingsSourceCallable,
-            env_settings: SettingsSourceCallable,
-            file_secret_settings: SettingsSourceCallable,
-        ) -> tuple[SettingsSourceCallable, ...]:
-            """Definir fuentes personalizadas de configuración"""
-            return (
-                init_settings,
-                json_settings_source,
-                env_settings,
-                file_secret_settings,
-            )
+    #     @classmethod
+    #     def customise_sources(
+    #         cls,
+    #         init_settings: SettingsSourceCallable,
+    #         env_settings: SettingsSourceCallable,
+    #         file_secret_settings: SettingsSourceCallable,
+    #     ) -> tuple[SettingsSourceCallable, ...]:
+    #         """Definir fuentes personalizadas de configuración"""
+    #         return (
+    #             init_settings,
+    #             json_settings_source,
+    #             env_settings,
+    #             file_secret_settings,
+    #         )
 
 def json_settings_source(settings: BaseSettings) -> Dict[str, Any]:
     """Fuente personalizada para leer configuración desde JSON"""
@@ -227,13 +229,13 @@ APP_MONITORING__LOG_FORMAT=json
     try:
         settings = config_manager.load_config()
         
-        print("\n✅ Configuración cargada:")
+        print("\nConfiguración cargada:")
         print(f"Servicio: {settings.service_name} v{settings.version}")
         print(f"Entorno: {settings.environment}")
         print(f"Workers: {settings.worker_count}")
         print(f"Cloud: {settings.cloud.provider} ({settings.cloud.region})")
-        print(f"Monitoreo: {'✅' if settings.monitoring.enabled else '❌'}")
-        print(f"Prometheus: {'✅' if settings.monitoring.prometheus_enabled else '❌'}")
+        print(f"Monitoreo: {'ok' if settings.monitoring.enabled else 'x'}")
+        print(f"Prometheus: {'ok' if settings.monitoring.prometheus_enabled else 'x'}")
         
         # Probar feature flags
         print(f"\nFeature Flags:")
