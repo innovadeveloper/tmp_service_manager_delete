@@ -1,0 +1,8 @@
+README.md
+operations.py
+pyproject.toml
+janus_auto_service.egg-info/PKG-INFO
+janus_auto_service.egg-info/SOURCES.txt
+janus_auto_service.egg-info/dependency_links.txt
+janus_auto_service.egg-info/requires.txt
+janus_auto_service.egg-info/top_level.txt

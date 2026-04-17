@@ -1,0 +1,22 @@
+Metadata-Version: 2.4
+Name: janus-auto-service
+Version: 0.4.0
+Summary: Add your description here
+Requires-Python: >=3.9
+Description-Content-Type: text/markdown
+Requires-Dist: dataclasses>=0.8
+Requires-Dist: filelock>=3.19.1
+Requires-Dist: pydantic-settings>=2.11.0
+Requires-Dist: typer>=0.23.2
+
+```sh
+source venv/bin/activate
+pip install uv
+uv init
+uv add filelock pydantic-settings dataclasses typer
+
+uv sync
+uv sync --active
+
+uv run main.py
+```

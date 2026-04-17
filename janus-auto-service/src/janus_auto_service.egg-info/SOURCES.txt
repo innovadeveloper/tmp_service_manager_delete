@@ -1,0 +1,11 @@
+README.md
+pyproject.toml
+src/__init__.py
+src/basic.py
+src/domain/__init__.py
+src/domain/utils.py
+src/janus_auto_service.egg-info/PKG-INFO
+src/janus_auto_service.egg-info/SOURCES.txt
+src/janus_auto_service.egg-info/dependency_links.txt
+src/janus_auto_service.egg-info/requires.txt
+src/janus_auto_service.egg-info/top_level.txt
